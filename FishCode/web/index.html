@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>魚貨編號查詢</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#333;--navy:#0a365f;--soft:#5e5e5e;--line:#b5b5b5;--card:#fff;--pan:#1f87bd;--btn:#0a365f;--btnink:#fff;--hot:#c21313;--mark:#ffe08a;--yel:#fcbf26;--org:#f4774f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0b1b2a;--ink:#e8eef3;--navy:#b9dcf2;--soft:#a9b8c5;--line:#3a5066;--card:#12283c;--pan:#11527a;--btn:#b9dcf2;--btnink:#0a2540;--hot:#ff9b8a;--mark:#7a5b00}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0b1b2a;--ink:#e8eef3;--navy:#b9dcf2;--soft:#a9b8c5;--line:#3a5066;--card:#12283c;--pan:#11527a;--btn:#b9dcf2;--btnink:#0a2540;--hot:#ff9b8a;--mark:#7a5b00}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans TC","Noto Sans CJK TC",sans-serif;overflow-x:hidden}
+.in{max-width:1100px;margin:auto;padding-left:16px;padding-right:16px}
+button,input,select,textarea{font:inherit;color:inherit;min-height:44px;border-radius:4px}
+button{border:1px solid var(--navy);background:var(--card);color:var(--navy);padding:6px 16px;font-weight:500}
+button.go{background:var(--btn);color:var(--btnink);border-color:var(--btn);font-weight:700}
+:focus-visible{outline:3px solid var(--yel);outline-offset:1px}
+.top{display:flex;align-items:center;gap:10px;height:60px}
+.top svg{width:42px;flex:none;fill:var(--navy)}
+h1{flex:1;font-size:22px;font-weight:700;color:var(--navy);margin:0;line-height:1.2}
+#more{border:0;background:transparent;font-weight:700;display:flex;align-items:center;gap:8px;padding:6px 0}
+#more i{display:block;width:20px;height:18px;background:linear-gradient(var(--navy),var(--navy)) 0 0/20px 4px,linear-gradient(var(--navy),var(--navy)) 0 7px/14px 4px,linear-gradient(var(--navy),var(--navy)) 0 14px/9px 4px;background-repeat:no-repeat}
+.awn{height:26px;background:radial-gradient(circle at 14px 12px,var(--org) 13.5px,transparent 14px) 0 0/56px 26px repeat-x,radial-gradient(circle at 42px 12px,var(--yel) 13.5px,transparent 14px) 0 0/56px 26px repeat-x,linear-gradient(90deg,var(--org) 50%,var(--yel) 50%) 0 0/56px 12px repeat-x,var(--pan)}
+.pan{background:var(--pan);padding:14px 0 18px}
+#q{width:100%;height:58px;font-size:20px;border:0;padding:0 16px;background:var(--card);color:var(--ink)}
+#q::placeholder{color:var(--soft);font-size:17px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+nav button{border:0;padding:6px 2px;font-size:15px;line-height:1.25;font-weight:700}
+nav button span{display:block;font-weight:500;font-size:14px}
+nav button[aria-pressed=true]{background:#0a365f;color:#fff}
+.bar{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center;padding:16px 0 4px}
+.bar select,.bar label{border:1px solid var(--line);background:var(--card);padding:6px 10px;border-radius:4px;width:100%}
+.bar label{display:flex;gap:8px;align-items:center;min-height:44px}.bar input{min-height:0;width:18px;height:18px;accent-color:var(--pan)}
+#count{font-weight:700;color:var(--navy);font-size:18px}
+#add{background:var(--yel);border-color:var(--yel);color:#0a365f;font-weight:700}
+@media(min-width:700px){.bar{grid-template-columns:1fr repeat(4,auto)}#add{order:5}}
+#out h2{text-align:center;color:var(--navy);font-size:22px;font-weight:500;margin:28px 0 10px}
+#out h2 small{display:block;font-size:14px;color:var(--soft);font-weight:400}
+#out h2:after{content:"";display:block;width:34px;height:4px;background:var(--navy);margin:8px auto 0}
+ul{list-style:none;margin:0;padding:0}
+@media(min-width:700px){#out ul{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}}
+li button{width:100%;height:100%;text-align:left;display:grid;grid-template-columns:4.7em 1fr;gap:12px;align-items:center;padding:12px 8px;border:0;border-bottom:1px solid var(--line);border-radius:0;color:var(--ink);background:transparent;font-weight:400}
+li button:active{background:rgba(31,135,189,.16)}
+li b{font-size:22px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums;line-height:1.1}
+li strong{display:block;font-size:18px;font-weight:500;overflow-wrap:anywhere}
+li span span{display:block;font-size:14px;color:var(--soft);overflow-wrap:anywhere}
+li .w{color:var(--hot);font-weight:700}
+mark{background:var(--mark);color:inherit}
+main{padding-bottom:90px}
+dialog{border:0;border-top:6px solid var(--pan);border-radius:4px;background:var(--card);color:var(--ink);width:min(520px,calc(100vw - 24px));max-height:88vh;overflow:auto;padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+dialog h2{margin:0 0 2px;font-size:22px;color:var(--navy)}dialog p{margin:0 0 12px;color:var(--soft);font-size:15px}
+.f{display:block;margin-bottom:12px;font-weight:500;color:var(--navy)}.f input,.f select,.f textarea{display:block;width:100%;margin-top:4px;border:1px solid var(--soft);background:var(--bg);color:var(--ink);padding:8px 12px}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+#same,#err{color:var(--hot)}#same:empty,#err:empty{display:none}#err{font-weight:700}
+.danger{color:var(--hot);border-color:var(--hot)}
+#toast{position:fixed;left:16px;right:16px;bottom:20px;margin:auto;max-width:460px;background:#0a365f;color:#fff;border-radius:4px;padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:5;border:1px solid var(--pan)}
+#toast button{background:var(--yel);border-color:var(--yel);color:#0a365f;flex:none}
+.menu button{display:block;width:100%;text-align:left;margin-top:8px}.menu small{display:block;color:var(--soft);font-weight:400}
+/* 舊版 WebView 沒有 flex gap，改用外距 */
+.top,#more,.act,.bar label,#toast{gap:0}
+.top svg{margin-right:10px}#more i{margin-left:8px}.bar label input{margin-right:8px}#toast button{margin-left:12px}
+.act button{margin:0 8px 8px 0}
+.top{height:66px}.top img{height:33px;width:auto;max-width:calc(100% - 96px);object-fit:contain;object-position:left;background:#fff;border-radius:3px;margin-right:auto}
+:root[data-theme=dark] .top img{padding:3px}
+.pan h1{color:#fff;font-size:24px;margin:0 0 10px}
+.sr{display:flex}.sr input{flex:1}#mic{flex:none;width:58px;height:58px;margin-left:8px;padding:0;border:0;background:var(--yel)}#mic svg{width:28px;height:28px;fill:#0a365f;display:block;margin:auto}
+#ans{border:2px solid var(--pan);border-radius:4px;margin-top:16px;padding:12px 14px}#ans h2{margin:0 0 6px;font-size:18px;color:var(--navy)}
+#ans p{margin:4px 0}#ans p b{display:block;font-size:20px;color:var(--ink);overflow-wrap:anywhere}#ans p span{color:var(--soft);font-size:14px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);grid-gap:8px;margin:4px 0 18px}.seg button{padding:6px 2px}.seg button[aria-pressed=true]{background:var(--btn);color:var(--btnink);font-weight:700}
+dialog h3{margin:0 0 4px;font-size:16px;color:var(--navy)}
+.ti{padding:12px 0 0}.pan h1{margin:0}.st{padding:10px 0;position:-webkit-sticky;position:sticky;top:0;z-index:3}.tb{padding:0 0 16px}nav{margin:0}
+#flt{margin-top:10px;border:1px solid var(--line);border-radius:4px}#flt summary{padding:10px 12px;min-height:44px;color:var(--navy);font-weight:500}#flt .bar{padding:4px 12px 12px}#flt.on{border:2px solid var(--yel)}
+.none{text-align:center;padding:24px 0}.none button{margin:6px 4px}
+.ex{border-top:1px solid var(--line);padding-top:12px}
+@media(max-width:340px){.bar{grid-template-columns:1fr}nav{grid-template-columns:1fr 1fr}}
+button.go.red{background:#b3261e;border-color:#b3261e;color:#fff}
+#rem{border:2px solid var(--yel);border-radius:4px;margin-top:16px;padding:12px 14px 4px}#rem p{margin:0}#rem .act{margin-top:10px}
+</style>
+</head><body>
+<header><div class="in top"><img src="logo.png" alt="logo"><button id="more">選單<i></i></button></div>
+<div class="awn"></div><div class="pan ti"><div class="in"><h1>魚貨編號查詢</h1></div></div></header>
+<div class="pan st"><div class="in sr"><input id="q" type="search" autocomplete="off" aria-label="搜尋" placeholder="編號、魚名或俗名"><button id="mic" aria-label="語音查詢"><svg viewBox="0 0 24 24"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 0 0-7 0v6A3.5 3.5 0 0 0 12 15zm6.5-3.5a6.5 6.5 0 0 1-13 0h-2a8.5 8.5 0 0 0 7.5 8.4V23h2v-3.1a8.5 8.5 0 0 0 7.5-8.4z"/></svg></button></div></div>
+<div class="pan tb"><div class="in"><nav id="tabs" aria-label="資料類別"></nav></div></div>
+<main class="in"><div id="rem" hidden><p></p><div class="act"><button class="go" id="rb">現在備份</button><button id="rl">過幾天再說</button></div></div><div id="ans" role="status" hidden></div><div class="bar"><span id="count" role="status"></span><button id="add">新增資料</button>
+</div>
+<details id="flt"><summary id="fs1">篩選與排序</summary><div class="bar"><select id="place" aria-label="產地或單位代號"></select>
+<select id="sort" aria-label="排序"><option value="no">依編號排序</option><option value="name">依名稱排序</option></select>
+<label><input type="checkbox" id="chk">只看待確認</label></div></details><div id="out"></div></main>
+<dialog id="ed" aria-labelledby="et"><form id="fm" novalidate><h2 id="et"></h2><p id="es"></p>
+<label class="f" id="kindbox">類別<select id="kind"></select></label><div id="fs"></div><p id="same"></p><p id="err" role="alert"></p>
+<div class="act"><button class="go" type="submit">儲存</button><button type="button" id="cancel">取消</button></div><div class="act ex"><button type="button" id="undo">還原原始資料</button><button type="button" class="danger" id="del">刪除這筆</button></div></form></dialog>
+<dialog id="mn" aria-labelledby="mt"><h2 id="mt">選單</h2><h3>畫面主題</h3><div class="seg" id="theme"><button data-m="">跟隨手機</button><button data-m="light">淺色</button><button data-m="dark">深色</button></div><h3>備份與匯出</h3><p id="info"></p><div class="menu">
+<button id="bk">備份全部資料<small>存成備份檔，換手機時可以匯入</small></button>
+<button id="im">匯入備份檔<small>用備份檔取代目前的資料</small></button>
+<button id="cs">匯出表格（CSV）<small>可以用 Excel 開啟</small></button></div><div class="act"><button id="mc">關閉</button></div></dialog>
+<dialog id="cf" aria-labelledby="ct"><h2 id="ct"></h2><p id="cp"></p><div class="act"><button class="go" id="cy"></button><button id="cn">取消</button></div></dialog>
+<div id="toast" role="status" hidden><span></span><button hidden>復原</button></div>
+<script src="seed.js"></script>
+<script>
+const $=i=>document.getElementById(i),N=window.Native;
+const T={
+ fish:{l:'魚種',from:'魚名代號表',no:'代號',name:'魚名',f:[['代號','魚種編號','n'],['魚名','魚名（第一個是主要名稱，其他叫法用「、」隔開）','a'],['備註','備註','a']]},
+ sup:{l:'貨主',from:'16線產地編號供應人表',no:'編號',name:'供應人',place:'產地',f:[['編號','編號'],['供應人','貨主（供應人）'],['產地','產地'],['新表序號','新表序號'],['備註','備註','a']]},
+ boat:{l:'船名',from:'小單拖船名編號對照表',no:'編號',name:'船名',place:'單位代號',f:[['編號','編號','n'],['船名','船名'],['單位代號','單位代號'],['單位名稱','單位名稱','s',['未標示']],['備註','備註','a']]}
+};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const typed=()=>$('q').value.replace(/[\u3105-\u312fˊˇˋ˙]/g,'');
+const norm=s=>String(s??'').normalize('NFKC').toLowerCase().replace(/臺/g,'台');
+const copy=x=>JSON.parse(JSON.stringify(x)),orig=Object.fromEntries(SEED.map(r=>[r.id,r]));
+// 只收認得的類別和欄位；沒有資料、編號重複或格式不對就整份拒絕
+function good(a){if(!Array.isArray(a)||!a.length)return null;const ids=new Set,o=[];
+ for(const r of a){if(!r||typeof r.id!=='string'||ids.has(r.id)||!Object.keys(T).includes(r.t)||!r.d||typeof r.d!=='object')return null;ids.add(r.id);const d={};
+  for(const [k] of T[r.t].f){const v=r.d[k]??'';if(!['string','number'].includes(typeof v))return null;d[k]=v}
+  if(d[T[r.t].no]===''&&d[T[r.t].name]==='')return null;o.push({id:r.id,t:r.t,d})}return o}
+// 備份提醒：since＝最早一筆還沒備份的修改時間、snooze＝按「過幾天再說」後的下次提醒、last＝上次備份
+const DAY=864e5;let since=0,snooze=0,last=0;
+let moved=false; // 剛從舊版資料轉換過來
+let was='',warned=false,theme='',rows,tab='all',cur=null,tt;
+function toast(m,back){const e=$('toast'),b=e.lastElementChild;clearTimeout(tt);e.firstElementChild.textContent=m;b.hidden=!back;b.onclick=()=>{e.hidden=true;back()};e.hidden=false;tt=setTimeout(()=>e.hidden=true,back?8000:4000)}
+const text=()=>JSON.stringify({app:'fishcode',v:4,theme,since,snooze,last,rows});
+// 1.4 版以前的資料：沒改過的魚名補上其他叫法，空白的備註補上科別；您改過的不動
+// 1.5 版的資料：只更新後來確認過的魚（OLD15），您改過的不動
+function upgrade(o,a){const v=o.v||1;
+ // 91 號正確名稱是「白刺」，舊資料寫成「白剎」
+ if(v<4)for(const r of a)if(r.id==='fish-91'&&r.t==='fish'){const n=names(r);if(n[0]==='白剎')r.d['魚名']=[...new Set(['白刺',...n.slice(1)])].join('、')}
+ if(v===2)for(const r of a){const b=orig[r.id],n=OLD15[r.id];if(r.t!=='fish'||!b||!n)continue;if(String(r.d['魚名']).trim()===main(b))r.d['魚名']=b.d['魚名'];if(r.d['備註']===n)r.d['備註']=b.d['備註']}
+ if(v<2)for(const r of a){const b=orig[r.id];if(r.t!=='fish'||!b)continue;const same=String(r.d['魚名']).trim()===main(b);if(!same)continue;r.d['魚名']=b.d['魚名'];if(r.d['備註']==='')r.d['備註']=b.d['備註']}return a}
+function save(){let ok;try{ok=N?N.save(text()):(localStorage.setItem('fishcode',text()),true)}catch{ok=false}if(!ok)toast('儲存失敗，請檢查手機剩餘空間。');return ok}
+function read(){let s='';try{s=N?N.load():localStorage.getItem('fishcode')}catch{}if(s)try{const o=JSON.parse(s),a=o.rows;if(['light','dark'].includes(o.theme))theme=o.theme;const g=good(a);if(g){const u=upgrade(o,g),n=x=>Number.isFinite(x)&&x>0?x:0;since=n(o.since);snooze=n(o.snooze);last=n(o.last);if((o.v||1)<4){moved=true;if(u.some(changed))since=Date.now()}return u}throw 0}catch{N?.keepBad?.();toast('資料檔無法讀取，已載入原始資料。舊檔有另外保留。')}return copy(SEED)}
+const val=(r,k)=>r.d[k]??'';
+// 魚名欄可放多個叫法：「吳郭魚、福壽魚」。第一個是主要名稱
+const names=r=>{const v=String(val(r,T[r.t].name));return r.t==='fish'?v.split(/[、,，;；\n]/).map(x=>x.trim()).filter(Boolean):[v]};
+const main=r=>names(r)[0]??'';
+const calls=r=>r.t==='fish'?[...new Set(names(r).flatMap(x=>[x,x.replace(/[（(].*?[)）]/g,'').trim()]).flatMap(x=>[x,/魚$/.test(x)?(x.length>2?x.slice(0,-1):x):x+'魚']).filter(Boolean))]:names(r); // 「石斑(養)」可用「石斑」查；有沒有「魚」字都可以
+const places=r=>T[r.t].place?String(val(r,T[r.t].place)).split(/[、,，]/).map(s=>s.trim()).filter(Boolean):[];
+const doubt=r=>T[r.t].f.some(([k])=>/待確認|[?？]{2,}/.test(val(r,k)));
+const changed=r=>!orig[r.id]||T[r.t].f.some(([k])=>String(val(r,k))!==String(orig[r.id].d[k]??''));
+function hl(s,ws){s=String(s??'');const m=norm(s),l=m.length===s.length?m:s.toLowerCase(),w=ws.find(w=>l.includes(w));if(!w)return esc(s);const i=l.indexOf(w);return esc(s.slice(0,i))+'<mark>'+esc(s.slice(i,i+w.length))+'</mark>'+esc(s.slice(i+w.length))}
+function draw(){
+ const pv=$('place').value,ps=[...new Set(rows.flatMap(places))].sort((a,b)=>a.localeCompare(b,'zh-Hant',{numeric:true}));
+ $('place').innerHTML='<option value="">全部產地</option>'+ps.map(p=>`<option>${esc(p)}</option>`).join('');$('place').value=ps.includes(pv)?pv:'';
+ const ws=norm(typed()).split(/\s+/).filter(Boolean),pl=$('place').value,by=$('sort').value;
+ const base=rows.filter(r=>{const h=T[r.t].f.map(([k])=>norm(val(r,k))).concat(r.t==='fish'?calls(r).map(norm):[]);return ws.every(w=>h.some(x=>x.includes(w)||x.replace(/\s/g,'').includes(w)))&&(!pl||places(r).includes(pl))&&(!$('chk').checked||doubt(r))});
+ $('tabs').innerHTML=[['all','全部'],...Object.entries(T).map(([k,t])=>[k,t.l])].map(([k,l])=>`<button data-t="${k}" aria-pressed="${k===tab}">${l} <span>${k==='all'?base.length:base.filter(r=>r.t===k).length}</span></button>`).join('');
+ const list=tab==='all'?base:base.filter(r=>r.t===tab);
+ const full=norm(typed()).trim(),rank=r=>{const n=norm(val(r,T[r.t].no));if(ws.includes(n)||(full&&norm(main(r))===full))return 0;if(full&&calls(r).some(x=>norm(x)===full))return 1;if(ws.length&&ws.every(w=>names(r).some(x=>norm(x).includes(w))))return 2;return ws.some(w=>n.startsWith(w))?3:4};
+ list.sort((a,b)=>rank(a)-rank(b)||(by==='no'?(Number(val(a,T[a.t].no))||0)-(Number(val(b,T[b.t].no))||0):0)||main(a).localeCompare(main(b),'zh-Hant'));
+ answer();remind();
+ $('count').textContent=`找到 ${list.length} 筆`;
+ $('out').innerHTML=Object.entries(T).map(([k,t])=>{const g=list.filter(r=>r.t===k);return g.length?`<section><h2>${t.l}</h2><ul>${g.map(r=>{
+  const meta=t.f.filter(([f])=>f!==t.no&&f!==t.name&&val(r,f)!=='').map(([f,l])=>`<span>${l}：${hl(val(r,f),ws)}</span>`).join('');
+  return `<li><button data-u="${esc(r.id)}"><b>${hl(val(r,t.no),ws)||'—'}</b><span><strong>${hl(main(r),ws)||'（未填）'}</strong>${names(r).length>1?`<span class="al">也叫：${hl(names(r).slice(1).join('、'),ws)}</span>`:''}${meta}${orig[r.id]?'':'<span class="w">新增</span>'}${doubt(r)?'<span class="w">待確認</span>':''}</span></button></li>`}).join('')}</ul></section>`:''}).join('')||`<div class="none"><p>${tab!=='all'&&base.length?`「${T[tab].l}」裡找不到，其他類別有 ${base.length} 筆。`:'找不到符合的資料。'}</p>${tab!=='all'&&base.length?'<button data-go="all">看全部類別</button>':''}<button data-go="clear">清除條件</button></div>`;
+ const on=[pl,$('chk').checked?'待確認':''].filter(Boolean);$('flt').classList.toggle('on',!!on.length);$('fs1').textContent=on.length?`篩選中：${on.join('、')}`:'篩選與排序';
+}
+function remind(){const now=Date.now(),d=Math.floor((now-since)/DAY);$('rem').hidden=!(since&&d>=14&&now>=snooze)||!!$('q').value;$('rem').firstElementChild.textContent=`有修改過的資料已經 ${d} 天沒有備份。手機遺失或移除 app 時，這些修改會不見。`}
+const uniq=a=>[...new Set(a.filter(x=>x!==''))];
+function answer(){ // 整個輸入完全符合時：編號→名稱、名稱→編號、產地→貨主
+ const n=norm(typed()).trim(),L=[];if(n)for(const [k,t] of Object.entries(T)){const g=rows.filter(r=>r.t===k),nm=norm;
+  const a=uniq(g.filter(r=>nm(val(r,t.no))===n).map(r=>main(r)+(names(r).length>1?`（${names(r).slice(1,4).join('、')}）`:'')));if(a.length)L.push([`編號 ${n} 的${k==='fish'?'魚名':t.l}${a.length>1?`（${a.length} 個）`:''}`,a]);
+  const b=uniq(g.filter(r=>calls(r).some(x=>nm(x)===n)).sort((x,y)=>(nm(main(y))===n)-(nm(main(x))===n)).map(r=>val(r,t.no)+(k==='fish'&&nm(main(r))!==n?`（${main(r)}）`:'')+(k==='sup'&&val(r,'產地')?`（產地 ${val(r,'產地')}）`:'')));if(b.length)L.push([`${t.l}「${$('q').value.trim()}」的編號`,b]);
+  if(k==='sup'){const c=uniq(g.filter(r=>nm(val(r,'產地'))===n).map(r=>`${val(r,'供應人')} ${val(r,'編號')}`));if(c.length)L.push([`產地 ${n} 的貨主（${c.length} 個）`,c])}}
+ $('ans').hidden=!L.length;$('ans').innerHTML=L.length?'<h2>查詢結果</h2>'+L.map(([h,a])=>`<p><span>${esc(h)}</span><b>${a.map(esc).join('、')}</b></p>`).join(''):''}
+// 語音：把聽到的句子整理成可以查的字
+const DG='零一二三四五六七八九';
+function zhNum(s){return s.replace(/[零〇一二兩三四五六七八九十百千萬]+/g,m=>{m=m.replace(/〇/g,'零').replace(/兩/g,'二');if(!/[十百千萬]/.test(m))return [...m].map(c=>DG.indexOf(c)).join('');
+ let tot=0,sec=0,d=0,last=1;for(const c of m){const i=DG.indexOf(c);if(i>=0){d=i;if(i===0)last=1;continue}if(c==='萬'){tot=(sec+d)*10000;sec=0;d=0;last=10000}else{const u={十:10,百:100,千:1000}[c];sec+=(d||(u===10?1:0))*u;d=0;last=u}}
+ return String(tot+sec+(d&&last>10?d*last/10:d))})} // 「一萬三」＝13000、「三百五」＝350
+const tidy=s=>s.normalize('NFKC').replace(/[，。？?！!、,.「」]/g,'').replace(/(\d)\s+(?=\d)/g,'$1').replace(/請問|請|幫我|我要|我想|什麼魚是|誰是|魚貨|的?(編號|代號|號碼)是(什麼|多少|幾號?)|是第?幾號魚?|第?幾號魚?|叫什麼名字|叫什麼|查詢|查一下|搜尋|查|編號|代號|號碼|貨主|供應人|魚名|魚種|船名|產地|是誰|是什麼魚|是什麼|是哪個|是哪一個|是多少|是幾號|多少|幾號|有哪些|有誰|的/g,'').replace(/\s+/g,' ').replace(/是$/,'').trim();
+const found=(s,t)=>{const ws=norm(s).split(/\s+/).filter(Boolean);return ws.length&&rows.some(r=>(t==='all'||r.t===t)&&ws.every(w=>T[r.t].f.some(([k])=>norm(val(r,k)).includes(w))||calls(r).some(x=>norm(x).includes(w))))};
+const exact=s=>{const n=norm(s);return rows.some(r=>calls(r).some(x=>norm(x)===n)||[T[r.t].no,T[r.t].place].some(k=>k&&norm(val(r,k))===n))};
+// 語音比對：忽略空格、符號，國字數字和阿拉伯數字視為相同；回傳資料裡原本的寫法
+const key=s=>zhNum(norm(s)).replace(/[^\p{L}\p{N}]/gu,'');
+const like=(s,part)=>{const n=key(s);if(!n||(part&&n.length<2))return;for(const f of ['no','name','place'])for(const r of rows)for(const v of f==='name'?calls(r):[T[r.t][f]?String(val(r,T[r.t][f])):''])if(v&&(part?key(v).includes(n):key(v)===n))return v};
+window.heard=a=>{if(!a.length)return toast('沒有聽清楚，請再說一次。');
+ const c=[...new Set(a.flatMap(s=>{const t=tidy(s);const n=zhNum(t);return[t,n,n.replace(/(\d)號/g,'$1'),s.trim()]}))].filter(Boolean);
+ const near=p=>{for(const x of c){const v=like(x,p);if(v)return v}};const num=c.map(x=>(/^第?(\d+)號?魚?$/.exec(x)||[])[1]).find(x=>x&&exact(x)); // 「68號魚」：沒有這個名稱才當編號
+ const s=c.find(exact)||near()||num||c.find(x=>found(x,'all'))||near(true);const say=a[0];
+ $('place').value='';$('chk').checked=false;$('q').value=s||c[0]||say;
+ const want=/貨主|供應人/.test(say)?'sup':/船/.test(say)?'boat':/魚名|魚種|什麼魚/.test(say)?'fish':'all';tab=s&&found(s,want)?want:'all';draw();
+ toast(s?`聽到：${say}`:`聽到「${say}」，但找不到資料。`)};
+window.voiceFail=()=>toast('這支手機沒有語音輸入服務，請先安裝或啟用 Google 應用程式。');
+function fields(t,d){$('fs').innerHTML=T[t].f.map(([k,l,y,o],i)=>{const v=d[k]??'',id=`id="f${i}" data-k="${k}"`;
+ return `<label class="f">${l}${y==='s'?`<select ${id}>${[...new Set(['',...o,v])].map(x=>`<option value="${esc(x)}"${x===v?' selected':''}>${esc(x)||'（未填）'}</option>`).join('')}</select>`:y==='a'?`<textarea ${id} rows="2">${esc(v)}</textarea>`:`<input ${id} autocomplete="off" value="${esc(v)}"${y==='n'?' inputmode="numeric"':''}>`}</label>`}).join('');same()}
+function edit(r){cur=r;const isNew=!rows.includes(r);$('et').textContent=isNew?'新增資料':`修正${T[r.t].l}資料`;$('es').textContent=isNew?'':'來源：'+T[r.t].from;$('err').textContent='';
+ $('kindbox').hidden=!isNew;$('kind').value=r.t;$('undo').hidden=isNew||!orig[r.id]||!changed(r);$('del').hidden=isNew;fields(r.t,r.d);was=JSON.stringify(form());warned=false;$('ed').showModal();$('ed').scrollTop=0}
+const dirty=()=>$('ed').open&&JSON.stringify(form())!==was;
+function leave(){if(dirty()&&!warned){warned=true;$('err').textContent='還沒儲存。再按一次返回鍵就會放棄修改。';$('err').scrollIntoView({block:'nearest'});return}$('ed').close()}
+$('ed').addEventListener('cancel',e=>{e.preventDefault();leave()});
+const form=()=>Object.fromEntries([...$('fs').querySelectorAll('[data-k]')].map(e=>[e.dataset.k,e.value.trim()]));
+function same(){const t=T[cur.t],n=norm(form()[t.no]),s=n?rows.filter(r=>r!==cur&&r.t===cur.t&&norm(val(r,t.no))===n):[];
+ $('same').textContent=s.length?`同一編號另有 ${s.length} 筆：${s.slice(0,5).map(main).join('、')}${s.length>5?' 等':''}`:''}
+// 先改、存檔失敗就還原，避免畫面和檔案不一致
+function commit(fn){const old=rows.slice(),d=old.map(r=>r.d),t=since;since=since||Date.now();fn();const ok=save();if(!ok){since=t;rows=old;old.forEach((r,i)=>r.d=d[i])}draw();return ok}
+$('kind').innerHTML=Object.entries(T).map(([k,t])=>`<option value="${k}">${t.l}</option>`).join('');
+$('kind').onchange=()=>{cur.t=$('kind').value;fields(cur.t,{});was=JSON.stringify(form())};
+$('fs').oninput=()=>{warned=false;$('err').textContent='';same()};
+$('fm').onsubmit=e=>{e.preventDefault();const t=T[cur.t],v=form();
+ for(const [k,l,y] of t.f){if((k===t.no||k===t.name)&&(!v[k]||(k===t.name&&!main({t:cur.t,d:v})))){$('err').textContent=`請填寫${l.replace(/（.*/,'')}。`;return}
+  if(y==='n'){const n=v[k].normalize('NFKC');if(!/^\d{1,12}$/.test(n)){$('err').textContent=`${l}只能填數字。`;return}v[k]=Number(n)}}
+ const r=cur,isNew=!rows.includes(r);if(commit(()=>{if(isNew)rows.push(r);r.d=v})){$('ed').close();toast('已儲存')}else $('err').textContent='儲存失敗，請清出手機空間後再試一次。'};
+$('undo').onclick=()=>{const r=cur;$('ed').close();if(commit(()=>{r.d=copy(orig[r.id].d)}))toast('已還原成原始資料')};
+const ask=(t,p,y,fn)=>{$('ct').textContent=t;$('cp').textContent=p;$('cy').textContent=y;$('cy').classList.toggle('red',y==='刪除');$('cy').onclick=()=>{$('cf').close();fn()};$('cf').showModal()};
+$('del').onclick=()=>{const r=cur,t=T[r.t];ask('刪除這筆資料？',`${t.l}：${val(r,t.no)} ${main(r)}`,'刪除',()=>{$('ed').close();if(commit(()=>{rows=rows.filter(x=>x!==r)}))toast(`已刪除「${main(r)}」`,()=>commit(()=>rows.push(r)))})};
+$('cancel').onclick=()=>$('ed').close();
+$('add').onclick=()=>edit({id:'new-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),t:tab==='all'?'fish':tab,d:{}});
+$('out').onclick=e=>{const g=e.target.dataset.go;if(g){tab='all';if(g==='clear')clear();draw();return}const b=e.target.closest('[data-u]');if(b)edit(rows.find(r=>r.id===b.dataset.u))};
+$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;draw();topp()}};
+const clear=()=>{$('q').value='';$('place').value='';$('chk').checked=false};
+const topp=()=>{const y=$('ans').parentElement.offsetTop-90;if(scrollY>y)scrollTo(0,Math.max(0,y))};
+$('q').oninput=()=>{draw();topp()};$('q').onkeydown=e=>{if(e.key==='Enter')$('q').blur()};
+$('place').onchange=$('sort').onchange=$('chk').onchange=draw;
+$('more').onclick=()=>{$('info').textContent=`目前共 ${rows.length} 筆，其中 ${rows.filter(changed).length} 筆是您修改或新增的。${last?`上次備份：${new Date(last).toLocaleDateString('zh-TW')}`:'還沒有備份過'}${last&&since?'，之後有新的修改':''}。`;$('mn').showModal()};
+$('mic').hidden=!N;$('mic').onclick=()=>N.voice();
+const paint=()=>{if(theme)document.documentElement.dataset.theme=theme;else delete document.documentElement.dataset.theme;[...$('theme').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===theme))};
+$('theme').onclick=e=>{const m=e.target.dataset.m;if(m===undefined)return;theme=m;paint();save()};
+$('mc').onclick=()=>$('mn').close();
+const day=()=>{const d=new Date;return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')};
+const out=(n,m,s)=>{$('mn').close();N?N.exportFile(n,m,s):console.log('export',n,s.length)};
+$('rl').onclick=()=>{snooze=Date.now()+7*DAY;save();remind()};
+$('rb').onclick=()=>$('bk').click();
+$('bk').onclick=()=>out(`魚貨編號備份-${day()}.json`,'application/json',text());
+$('cs').onclick=()=>{const q=s=>{s=String(s??'');if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+ out(`魚貨編號-${day()}.csv`,'text/csv','\ufeff'+[['類別','編號','名稱','產地／單位代號','單位名稱','新表序號','備註'],...Object.keys(T).flatMap(k=>rows.filter(r=>r.t===k)).map(r=>{const t=T[r.t];return[t.l,val(r,t.no),val(r,t.name),t.place?val(r,t.place):'',val(r,'單位名稱'),val(r,'新表序號'),val(r,'備註')]})].map(a=>a.map(q).join(',')).join('\r\n'))};
+$('im').onclick=()=>{$('mn').close();N?.importFile()};
+window.exported=(ok,bk)=>{if(ok&&bk){since=0;snooze=0;last=Date.now();if(!save())return;remind()}toast(ok?'檔案已儲存':'檔案儲存失敗')};
+window.imported=s=>{let a=null;try{const o=JSON.parse(s.replace(/^\ufeff/,''));a=good(o.rows);if(a)upgrade(o,a)}catch{}if(!a){toast('這不是可用的備份檔，資料沒有變動。');return}
+ ask('匯入備份？',`會用備份的 ${a.length} 筆，取代目前的 ${rows.length} 筆。`,'匯入並取代',()=>{const old=rows;if(commit(()=>{rows=a;since=0}))toast('已匯入',()=>commit(()=>{rows=old}))})};
+$('cn').onclick=()=>$('cf').close();
+// 手機返回鍵：先關視窗，再清搜尋，最後才離開
+window.back=()=>{const d=document.querySelector('dialog[open]');if(d){d===$('ed')&&!$('cf').open?leave():($('cf').open?$('cf'):d).close();return true}if($('q').value||tab!=='all'||$('place').value||$('chk').checked){clear();tab='all';draw();scrollTo(0,0);return true}return false};
+rows=read();if(moved)save();paint();draw();N?.ready?.();
+</script></body></html>

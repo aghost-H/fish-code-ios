@@ -1,0 +1,6 @@
+build/
+simbuild/
+out/
+*.log
+xcuserdata/
+.DS_Store

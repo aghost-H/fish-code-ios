@@ -1,0 +1,41 @@
+name: ios
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build unsigned ipa
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          xcodebuild -project FishCode.xcodeproj -scheme FishCode -configuration Release -sdk iphoneos \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build | tee build.log | grep -E 'error|warning:|BUILD' || true
+          grep -q 'BUILD SUCCEEDED' build.log
+          mkdir -p out/Payload
+          cp -R build/Build/Products/Release-iphoneos/FishCode.app out/Payload/
+          (cd out && zip -qry fish-code.ipa Payload && rm -rf Payload)
+          ls -l out
+      - name: Run in simulator
+        run: |
+          set -eo pipefail
+          xcodebuild -project FishCode.xcodeproj -scheme FishCode -configuration Debug -sdk iphonesimulator \
+            -derivedDataPath simbuild CODE_SIGNING_ALLOWED=NO build > sim.log || { grep error sim.log; exit 1; }
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;print(next(d['udid'] for v in json.load(sys.stdin)['devices'].values() for d in v if d['name'].startswith('iPhone')))")
+          xcrun simctl bootstatus "$ID" -b
+          xcrun simctl install "$ID" simbuild/Build/Products/Debug-iphonesimulator/FishCode.app
+          xcrun simctl launch "$ID" tw.fishcode.app
+          sleep 20
+          xcrun simctl io "$ID" screenshot out/simulator.png
+          xcrun simctl spawn "$ID" launchctl list | grep tw.fishcode.app
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fish-code
+          path: out/
+          retention-days: 7
